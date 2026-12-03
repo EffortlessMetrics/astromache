@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
@@ -264,6 +265,21 @@ test("optional directory route selection", (context) => {
   }
 });
 
+test("a note opened from the homepage returns to that homepage and its query", async () => {
+  await withPage(1280, async (page) => {
+    await page.goto(origin + "/posts/");
+    await page.goto(origin + "/?view=latest");
+    const note = page.locator("main .article-cards a").first();
+    const href = await note.getAttribute("href");
+    await note.press("Enter");
+    await expect(page).toHaveURL(origin + href);
+    const back = page.getByRole("link", { name: "Go back", exact: true });
+    await expect(back).toHaveAttribute("href", "/?view=latest");
+    await back.click();
+    await expect(page).toHaveURL(origin + "/?view=latest");
+  });
+});
+
 for (const route of directoryRoutes) {
   for (const width of [1280, 390]) {
     test(`${width}px: ${route} directory links and note return destination`, async () => {
@@ -277,7 +293,9 @@ for (const route of directoryRoutes) {
           assert.equal(response.status(), 200);
           assert.equal(response.headers()["content-type"], "image/svg+xml");
         }
-        for (const name of ["About", "Subscribe"]) {
+        const hasProfile = existsSync(resolve(dist, "profile/index.html"));
+        await expect(page.locator('#follow a[href="/profile/"]')).toHaveCount(hasProfile ? 1 : 0);
+        for (const name of hasProfile ? ["About", "Subscribe"] : ["Subscribe"]) {
           const link = page.locator("#follow").getByRole("link", { name, exact: true });
           await expect(link).toHaveAttribute("aria-label", name);
           await expect(link.locator(".directory-icon")).toBeVisible();

@@ -5,9 +5,10 @@ import LinkGroup from "astromache/link-group";
 import ContentSection from "astromache/content-section";
 import PostList from "astromache/post-list";
 import { notes, card } from "../publication-content";
+import { hasProfile } from "../example-pages";
 const entries = await notes();
 const follow = [
-  { label: "About", href: "/profile/", iconSrc: "/icons/profile.svg" },
+  ...(hasProfile ? [{ label: "About", href: "/profile/", iconSrc: "/icons/profile.svg" }] : []),
   { label: "Subscribe", href: "/rss.xml", iconSrc: "/icons/rss.svg" },
 ];
 const websites = [

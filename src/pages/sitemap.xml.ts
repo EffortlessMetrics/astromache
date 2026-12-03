@@ -1,13 +1,15 @@
 import type { APIContext } from "astro";
 import { notes, noteLink, taxonomyRoutes } from "../publication-content";
 import { canonicalURL, xml } from "../publication-urls";
+import { hasDirectory, hasProfile } from "../example-pages";
 export async function GET({ site }: APIContext) {
   const entries = await notes();
   const paths = [
     "/",
     "/posts/",
     "/portfolio/",
-    "/profile/",
+    ...(hasProfile ? ["/profile/"] : []),
+    ...(hasDirectory ? ["/directory/"] : []),
     "/search/",
     ...entries.map((note) => noteLink(note.id)),
     ...taxonomyRoutes(entries).map(({ params }) => "/tags/" + params.tag + "/"),

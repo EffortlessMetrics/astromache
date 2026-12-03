@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { constants } from "node:fs";
+import { constants, existsSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { cp, mkdtemp, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -196,6 +196,12 @@ print(json.dumps({'items': [{key: item.findtext(key) for key in ['title','descri
     }
     assert.equal(output.items.find((item) => item.title === title).description, description);
     assert.deepEqual(output.index, ["https://publication.example/sitemap.xml"]);
+    for (const name of ["profile", "directory"]) {
+      assert.equal(
+        output.locs.filter((url) => url === `https://publication.example/${name}/`).length,
+        existsSync(join(root, "dist", name, "index.html")) ? 1 : 0,
+      );
+    }
     const search = JSON.parse(await readFile(join(root, "dist/search-index.json"), "utf8"));
     assert.equal(search.data.find((entry) => entry.url === "/notes/xml-text/").title, title);
     assert.deepEqual(
@@ -637,6 +643,7 @@ test("directory composition can replace the publication index and remove the dem
   await withProject({ "directory-note.md": fixture(undefined, "Directory note") }, async (root) => {
     await writeFile(join(root, "src/pages/index.astro"), example);
     await rm(join(root, "src/pages/directory.astro"));
+    await rm(join(root, "src/pages/profile.astro"), { force: true });
     const result = build(root);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     const html = await readFile(join(root, "dist/index.html"), "utf8");
@@ -645,5 +652,9 @@ test("directory composition can replace the publication index and remove the dem
     assert.match(html, /Directory note/);
     assertCanonical(html, "https://publication.example/");
     await assert.rejects(readFile(join(root, "dist/directory/index.html")), { code: "ENOENT" });
+    assert.doesNotMatch(html, /href="\/profile\/"/);
+    const sitemap = await readFile(join(root, "dist/sitemap.xml"), "utf8");
+    assert.doesNotMatch(sitemap, /\/(?:profile|directory)\/<\/loc>/);
+    assert.equal(sitemap.split("<loc>https://publication.example/</loc>").length - 1, 1);
   });
 });

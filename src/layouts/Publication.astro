@@ -33,13 +33,15 @@ window.addEventListener("pageshow", () => {
 <script>
 import {installOfflineRegistration} from "@effortlessmetrics/astro-offline/client";
 import {offlinePolicy} from "../../site.config.mjs";
-installOfflineRegistration({
-  workerURL:`/${offlinePolicy.workerFile}`,scope:"/",requireVisible:true,idle:true,ownershipGuard:true,reuseExisting:true,
-  onState(state) { document.documentElement.dataset.offlineRegistration = state; },
-  onLifecycle(state, details) {
-    document.documentElement.dataset.offlineLifecycle = state;
-    document.documentElement.dataset.offlineHasActiveWorker = String(details.hasActiveWorker);
-    document.documentElement.dataset.offlineControlsPage = String(details.controlsPage);
-  },
-});
+if (import.meta.env.PROD) {
+  installOfflineRegistration({
+    workerURL:`/${offlinePolicy.workerFile}`,scope:"/",requireVisible:true,idle:true,ownershipGuard:true,reuseExisting:true,
+    onState(state) { document.documentElement.dataset.offlineRegistration = state; },
+    onLifecycle(state, details) {
+      document.documentElement.dataset.offlineLifecycle = state;
+      document.documentElement.dataset.offlineHasActiveWorker = String(details.hasActiveWorker);
+      document.documentElement.dataset.offlineControlsPage = String(details.controlsPage);
+    },
+  });
+}
 </script>

@@ -8,6 +8,8 @@ Replace neutral content/branding and edit site.config.mjs. Keep API and host red
 
 Static HTML must remain byte-identical to selected build output. _headers supplies no-transform on compatible static hosts; host Functions and other serving products require equivalent policy. Hosted exact-byte and fresh install/offline/reconnect checks remain NOT RUN. Local browser acceptance is not deployment approval.
 
+Use `pnpm dev` to edit with live reload. To try offline reading, run `pnpm build` and `pnpm preview`. With the pinned Chromium installed, `pnpm test:offline` checks both servers and compares an offline navigation with the built HTML.
+
 Owner code is MIT OR Apache-2.0; retain packaged OFL font notices and Workbox MIT notices. Private content/history and producer qualification infrastructure are not part of this starter.
 
 ## Source ownership
