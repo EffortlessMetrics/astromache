@@ -34,6 +34,10 @@ jobs:
         run: pnpm test:search:keyboard
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.qualification/browsers
+      - name: Development and preview offline registration
+        run: pnpm test:offline
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.qualification/browsers
       - run: node scripts/verify-licenses.mjs
       - run: pnpm test:licenses
       - run: node --test scripts/publication-serialization.test.mjs

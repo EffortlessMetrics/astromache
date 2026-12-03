@@ -8,14 +8,15 @@ const { version } = await searchIndex();
   import { TypeAnywhereSearch, createLocalStorageHistoryPort, type PaletteEntry } from "type-anywhere-search";
   import { mountSearchPalette } from "astromache/search-client";
   import { createNoteSearch } from "../search-backend";
+  import { hasProfile } from "../example-pages";
   const mount = document.querySelector<HTMLElement>("#note-search-palette");
   if (mount) {
     const backend = createNoteSearch(mount.dataset.indexVersion);
     const destinations: PaletteEntry[] = [
       { id: "posts", kind: "destination", title: "Posts", href: "/posts/", suggested: true },
       { id: "gallery", kind: "destination", title: "Gallery", href: "/portfolio/" },
-      { id: "profile", kind: "destination", title: "Example profile", href: "/profile/" },
     ];
+    if (hasProfile) destinations.push({ id: "profile", kind: "destination", title: "Example profile", href: "/profile/" });
     const dispose = mountSearchPalette(mount, target => {
       render(h(TypeAnywhereSearch, {
         backend,
